@@ -171,46 +171,53 @@ Initially, the agent explores more actions. As training progresses, it gradually
 ## Python Program
 
 ```python
+# -------------------------------------------------
+# Q-Learning Training
+# -------------------------------------------------
+
 import gymnasium as gym
 import numpy as np
 import matplotlib.pyplot as plt
 
 # -------------------------------------------------
-# Create FrozenLake Environment (8 x 8)
+# Create CliffWalking Environment
 # -------------------------------------------------
-env = gym.make("FrozenLake-v1", map_name="8x8",
-               is_slippery=False)
+env = gym.make("CliffWalking-v1")
+
+n_states = env.observation_space.n
+n_actions = env.action_space.n
 
 # -------------------------------------------------
 # Hyperparameters
 # -------------------------------------------------
-learning_rate = 0.8
-discount_factor = 0.99
-epsilon = 0.3
-episodes = 100000
+
+alpha = 0.1
+gamma = 0.99
+epsilon = 1.0
 epsilon_decay = 0.9995
-min_epsilon = 0.05
+epsilon_min = 0.01
+episodes = 10000
 max_steps = 200
 
 # -------------------------------------------------
 # Initialize Q-table
 # -------------------------------------------------
-Q = np.zeros((64, 4))
 
+Q = np.zeros((n_states, n_actions))
 # -------------------------------------------------
 # Epsilon-Greedy Action Selection
 # -------------------------------------------------
-def choose_action(state):
 
+def choose_action(state):
     if np.random.random() < epsilon:
         return env.action_space.sample()
-
     else:
         return np.argmax(Q[state])
 
 # -------------------------------------------------
 # Q-Learning Training
 # -------------------------------------------------
+
 episode_rewards = []
 
 for episode in range(episodes):
@@ -224,9 +231,9 @@ for episode in range(episodes):
 
         next_state, reward, terminated, truncated, info = env.step(action)
 
-        Q[state, action] += learning_rate * (
-            reward + discount_factor * np.max(Q[next_state])
-            * (1 - terminated) - Q[state, action]
+        # Q-Learning Update
+        Q[state, action] += alpha * (
+            reward + gamma * np.max(Q[next_state]) - Q[state, action]
         )
 
         state = next_state
@@ -237,56 +244,61 @@ for episode in range(episodes):
 
     episode_rewards.append(total_reward)
 
-    epsilon = max(min_epsilon, epsilon * epsilon_decay)
+    # Epsilon Decay
+    epsilon = max(epsilon_min, epsilon * epsilon_decay)
+    
+# -------------------------------------------------
+# Calculate State Values and Learned Policy
+# -------------------------------------------------
 
+state_values = np.max(Q, axis=1)
+learned_policy = np.argmax(Q, axis=1)
 # -------------------------------------------------
 # Display Functions
 # -------------------------------------------------
+
 def print_value_function(values):
 
     print("\nEstimated State-Value Function:")
-    print(np.round(values.reshape(8, 8), 3))
+    print(np.round(values.reshape(4, 12), 2))
 
 
 def print_policy(policy):
 
     action_symbols = {
-        0: "L",
-        1: "D",
-        2: "R",
-        3: "U"
+        0: "U",
+        1: "R",
+        2: "D",
+        3: "L"
     }
 
     policy_grid = np.array(
         [action_symbols[action] for action in policy]
-    ).reshape(8, 8)
+    ).reshape(4, 12)
 
     print("\nLearned Policy:")
     print(policy_grid)
 
+
 # -------------------------------------------------
 # Output
 # -------------------------------------------------
-print("Name: Rakisha R")
-print("Reg no: 212225230223")
-
+print("NAME: Rakisha R")
+print("REG NO: 212225230223")
 print("\nFinal Q-table:")
-print(np.round(Q, 3))
-
-state_values = np.max(Q, axis=1)
-learned_policy = np.argmax(Q, axis=1)
+print(np.round(Q, 2))
 
 print_value_function(state_values)
 print_policy(learned_policy)
 
 average_reward = np.mean(episode_rewards[-1000:])
 
-print("\nAverage reward over last 1000 episodes:",
-      average_reward)
+print("\nAverage reward over last 1000 episodes:", average_reward)
 
 # -------------------------------------------------
 # Plot Learning Curve
 # -------------------------------------------------
+
 window = 500
 
 moving_average = np.convolve(
@@ -297,15 +309,14 @@ moving_average = np.convolve(
 
 plt.figure(figsize=(8, 5))
 plt.plot(moving_average)
-
 plt.xlabel("Episode")
 plt.ylabel("Average Reward")
-plt.title("Q-Learning Curve - FrozenLake 8x8")
-
+plt.title("Q-Learning Curve - CliffWalking")
 plt.grid(True)
 plt.show()
 
 env.close()
+
 ```
 
 ---
@@ -328,11 +339,9 @@ env.close()
 
 ## Output
 
-<img width="140" height="887" alt="image" src="https://github.com/user-attachments/assets/17f3e7c5-d811-4d43-99af-3221092fb0dc" />
+<img width="442" height="746" alt="image" src="https://github.com/user-attachments/assets/b4f7ccdd-1f0a-4419-8ebe-aaf334f8380c" />
 
-<img width="597" height="637" alt="image" src="https://github.com/user-attachments/assets/34b4c3fd-c813-424c-b6b7-daef6bfbc7c3" />\
-
-<img width="1246" height="737" alt="image" src="https://github.com/user-attachments/assets/331bc366-e3b6-4242-a397-a3f0a4f72d96" />
+<img width="670" height="655" alt="image" src="https://github.com/user-attachments/assets/b7dae33a-3f6b-4146-a66e-1c417a1253ec" />
 
 
 ## Result
